@@ -1,6 +1,5 @@
 import { _decorator, Animation, Component } from "cc";
-import { EntityTypeEnum } from "../Common";
-import { FsmParamTypeEnum } from "../Enum";
+import { EntityTypeEnum, FsmParamTypeEnum } from "../Enum";
 const { ccclass } = _decorator;
 import State from "./State";
 import SubStateMachine from "./SubStateMachine";
