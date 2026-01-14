@@ -6,21 +6,28 @@ export const symlinkCommon = async () => {
   const src = path.resolve(__dirname, "../Common");
   const dst = path.resolve(__dirname, "../../../client/assets/Scripts/Common");
 
-  if (
-    (await fs
-      .lstat(dst)
-      .then((v) => v.isSymbolicLink())
-      .catch(() => false)) &&
-    (await fs.readlink(dst)) === src
-  ) {
+  const isSameTarget = await fs
+    .realpath(dst)
+    .then((real) => path.resolve(real) === src)
+    .catch(() => false);
+
+  if (isSameTarget) {
     console.log("同步成功！");
-  } else {
-    fs.symlink(src, dst)
-      .then(() => {
-        console.log("同步成功！");
-      })
-      .catch((e) => {
-        console.log("同步失败！", e);
-      });
+    return;
+  }
+
+  await fs
+    .remove(dst)
+    .catch(() => {
+      return;
+    });
+
+  const symlinkType: "junction" | "dir" = process.platform === "win32" ? "junction" : "dir";
+
+  try {
+    await (fs as any).symlink(src, dst, symlinkType);
+    console.log("同步成功！");
+  } catch (e) {
+    console.log("同步失败！", e);
   }
 };
